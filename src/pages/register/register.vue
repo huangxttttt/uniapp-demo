@@ -24,6 +24,15 @@
       <button class="btn primary" type="primary" @tap="submit">注册</button>
       <button class="btn ghost" @tap="reset">重置</button>
       <view class="hint">当前使用本地mock数据</view>
+
+      <view class="user-list">
+        <view class="list-title">已注册账号 (mock)</view>
+        <view class="chips">
+          <view v-for="user in users" :key="user.account" class="chip">
+            {{ user.account }}
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -36,13 +45,25 @@ export default {
         account: '',
         password: '',
       },
-      users: [
-        { account: 'demo', password: '123456' },
-        { account: 'test', password: '888888' },
-      ],
+      users: [],
     }
   },
+  onShow() {
+    this.users = this.getStoredUsers()
+  },
   methods: {
+    getStoredUsers() {
+      const stored = uni.getStorageSync('mock_users')
+      if (Array.isArray(stored) && stored.length > 0) {
+        return stored
+      }
+      const defaults = [
+        { account: 'demo', password: '123456' },
+        { account: 'test', password: '888888' },
+      ]
+      uni.setStorageSync('mock_users', defaults)
+      return defaults
+    },
     submit() {
       const account = this.form.account.trim()
       const password = this.form.password.trim()
@@ -55,7 +76,9 @@ export default {
         uni.showToast({ title: '账号已存在', icon: 'none' })
         return
       }
-      this.users.push({ account, password })
+      const nextUsers = [...this.users, { account, password }]
+      this.users = nextUsers
+      uni.setStorageSync('mock_users', nextUsers)
       this.form.password = ''
       uni.showToast({ title: '注册成功(本地mock)', icon: 'success' })
     },
@@ -139,5 +162,31 @@ export default {
   font-size: 24rpx;
   color: #9ca3af;
   text-align: center;
+}
+
+.user-list {
+  margin-top: 32rpx;
+  border-top: 1rpx dashed #e5e7eb;
+  padding-top: 24rpx;
+}
+
+.list-title {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-bottom: 16rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.chip {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: #1d4ed8;
+  background-color: #e0e7ff;
 }
 </style>
